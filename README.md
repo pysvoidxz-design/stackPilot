@@ -1,41 +1,60 @@
-# USD/BRL · Cotações oficiais
+# PTAX Pulse
 
-Painel público e responsivo para consulta das taxas de compra e venda do dólar comercial. Os dados são obtidos diretamente da API PTAX de Dados Abertos do Banco Central do Brasil.
+## Monitor cambial brasileiro
+
+Aplicação web responsiva que consulta o serviço público PTAX do Banco Central do Brasil e apresenta as taxas oficiais de compra e venda do dólar comercial americano.
 
 ## Tecnologias
 
-- HTML5
-- CSS3
+- HTML5 sem frameworks
+- CSS3 com design responsivo
 - JavaScript ES2022
-- Canvas API
-- API PTAX / OData do Banco Central do Brasil
+- API PTAX / OData
+- Canvas API para gráfico em tempo real
+- Intl API para formatação regional
 
-## Executar localmente
+## Recursos
+
+- Consulta direta à API oficial do Banco Central
+- Cotação atual de compra e venda
+- Conversor BRL/USD baseado na taxa de venda
+- Histórico selecionável de 7, 30, 90 ou 180 dias
+- Gráfico responsivo com área preenchida e inspeção por cursor
+- Atualização automática a cada minuto
+- Atualização ao restaurar a aba do navegador
+- Atualização manual
+- Estados de carregamento e erro
+- Tabela com os boletins retornados pela API
+- Layout adaptado a desktop, tablet e celular
+
+## Execução
 
 ```bash
-python -m http.server 8000
+python -m http.server 8080
 ```
 
-Acesse `http://localhost:8000`.
+Depois, acesse `http://localhost:8080`.
 
-## Atualização dos dados
+## Arquitetura
 
-A aplicação consulta `CotacaoDolarPeriodo` ao ser aberta, ao alterar o período e ao solicitar uma atualização manual. A sincronização automática ocorre a cada cinco minutos. As consultas usam `cache: no-store` para evitar respostas antigas no navegador.
+O projeto utiliza uma arquitetura estática deliberadamente enxuta:
 
-Os boletins oficiais podem não estar disponíveis aos finais de semana e feriados. Nesse caso, o painel apresenta a cotação publicada por último dentro da janela solicitada.
+```text
+index.html  Estrutura semântica e componentes da interface
+styles.css  Sistema visual, responsividade e estados
+app.js      Integração PTAX, modelos de dados e renderização
+```
 
-## APIs e recursos oficiais
+## Sincronização
 
-- [Serviço PTAX — Banco Central](https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata)
+A aplicação solicita `CotacaoDolarPeriodo` ao iniciar, ao alterar o período, ao atualizar manualmente e a cada 60 segundos. A API não publica boletins em todos os horários e datas. Finais de semana e feriados podem apresentar a última cotação disponível.
+
+## Fontes oficiais
+
+- [API PTAX](https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata)
 - [Dólar americano — todos os boletins diários](https://dadosabertos.bcb.gov.br/dataset/dolar-americano-usd-todos-os-boletins-diarios)
-- [Recurso CSV/JSON — boletins PTAX](https://dadosabertos.bcb.gov.br/dataset/dolar-americano-usd-todos-os-boletins-diarios/resource/472f1280-edb1-4cc2-ba36-7bfdd04c1fef)
-
-## Estrutura
-
-- `index.html`: estrutura semântica e componentes visuais.
-- `styles.css`: identidade visual responsiva e estados de interface.
-- `app.js`: consultas PTAX, conversão, tabela e gráfico Canvas.
+- [Recurso oficial dos dados](https://dadosabertos.bcb.gov.br/dataset/dolar-americano-usd-todos-os-boletins-diarios/resource/472f1280-edb1-4cc2-ba36-7bfdd04c1fef)
 
 ## Licença
 
-Distribuído nos termos da licença MIT presente neste repositório.
+MIT.
