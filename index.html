@@ -1,44 +1,141 @@
 <!doctype html>
 <html lang="pt-BR">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#073b32">
-  <meta name="description" content="Acompanhe as cotações diárias de compra e venda do dólar comercial com dados abertos do Banco Central do Brasil.">
-  <title>Dólar em Foco — Cotações do Banco Central</title>
-  <link rel="preconnect" href="https://olinda.bcb.gov.br">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-  <script src="app.js" defer></script>
-</head>
-<body>
-  <div class="topline"><div class="shell top-inner"><span class="flag-mark" aria-hidden="true">✦</span><span>Dados abertos · Banco Central do Brasil</span><a href="https://dadosabertos.bcb.gov.br/dataset/dolar-americano-usd-todos-os-boletins-diarios" target="_blank" rel="noreferrer">Conheça a fonte oficial <span aria-hidden="true">↗</span></a></div></div>
-  <header class="header shell">
-    <a class="brand" href="#inicio" aria-label="Dólar em Foco, início"><span class="brand-icon" aria-hidden="true">$</span><span><strong>Dólar<span class="brand-light"> em Foco</span></strong><small>INFORMAÇÃO QUE VALORIZA</small></span></a>
-    <div class="header-right"><span class="live-dot"></span><span>Atualizado com dados do BCB</span><button class="icon-button" id="refresh-button" type="button" aria-label="Atualizar cotações" title="Atualizar cotações">↻</button></div>
-  </header>
-  <main id="inicio">
-    <section class="hero"><div class="shell hero-inner"><div class="eyebrow"><span></span> CÂMBIO · USD / BRL</div><h1>O dólar de hoje,<br><em>sem complicação.</em></h1><p>Acompanhe as cotações do dólar comercial com transparência e dados oficiais do Banco Central.</p><div class="hero-meta"><span class="calendar-icon" aria-hidden="true">▦</span><span id="today-label">Carregando data…</span><span class="meta-separator">·</span><span id="status-label">Buscando última cotação</span></div></div><div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="hero-spark">✳</div></section>
-    <section class="shell dashboard" aria-label="Painel de cotações">
-      <div id="error-banner" class="error-banner" role="alert" hidden></div>
-      <div class="quote-grid">
-        <article class="quote-card buy-card"><div class="quote-top"><span class="quote-label"><span class="quote-arrow">↓</span> DÓLAR COMERCIAL · COMPRA</span><span class="quote-tag">PTAX</span></div><div class="quote-value" id="buy-value">—</div><div class="quote-foot"><span>Você recebe por cada dólar</span><span id="buy-date">—</span></div></article>
-        <article class="quote-card sell-card"><div class="quote-top"><span class="quote-label"><span class="quote-arrow">↑</span> DÓLAR COMERCIAL · VENDA</span><span class="quote-tag">PTAX</span></div><div class="quote-value" id="sell-value">—</div><div class="quote-foot"><span>Você paga por cada dólar</span><span id="sell-date">—</span></div></article>
-        <article class="convert-card"><div class="convert-heading"><span class="convert-icon">⇄</span><div><h2>Conversor rápido</h2><p>Uma estimativa pela cotação de venda</p></div></div><label class="input-label" for="brl-input">VALOR EM REAIS</label><div class="money-input"><span>R$</span><input id="brl-input" inputmode="decimal" type="number" min="0" step="0.01" value="1000" aria-label="Valor em reais"></div><div class="convert-result"><span>Equivale a</span><strong id="usd-result">US$ —</strong></div><p class="disclaimer">Simulação informativa. Não inclui tarifas ou impostos.</p></article>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#12372b">
+    <meta name="description" content="Painel público das cotações oficiais de compra e venda do dólar comercial, fornecidas pelo Banco Central do Brasil.">
+    <title>USD/BRL · Cotações oficiais</title>
+    <link rel="preconnect" href="https://olinda.bcb.gov.br">
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="identity" href="#visao-geral" aria-label="Painel USD BRL">
+          <span class="identity-mark">R$</span>
+          <span class="identity-copy">
+            <strong>USD <i>/</i> BRL</strong>
+            <small>COTAÇÕES OFICIAIS</small>
+          </span>
+        </a>
+        <nav aria-label="Navegação principal">
+          <a class="active" href="#visao-geral">Visão geral</a>
+          <a href="#historico">Histórico</a>
+          <a href="#metodologia">Metodologia</a>
+        </nav>
+        <div class="header-status">
+          <span class="status-pulse" aria-hidden="true"></span>
+          <span id="connection-status">Conectando ao PTAX</span>
+        </div>
       </div>
-      <section class="history-card" aria-labelledby="history-title"><div class="section-heading"><div><span class="section-kicker">ACOMPANHAMENTO</span><h2 id="history-title">Histórico de cotações</h2><p>Consulte a variação do dólar comercial no período.</p></div><div class="period-control"><label for="period-select">PERÍODO</label><select id="period-select"><option value="7">Últimos 7 dias</option><option value="30" selected>Últimos 30 dias</option><option value="90">Últimos 90 dias</option></select></div></div>
-        <div class="chart-summary"><div><span class="summary-label">VENDA · BRL</span><strong id="period-value">R$ —</strong></div><div id="period-change" class="change-pill">Aguardando dados</div></div>
-        <div class="chart-wrap"><canvas id="history-chart" role="img" aria-label="Gráfico histórico da cotação de venda do dólar"></canvas><div class="chart-tooltip" id="chart-tooltip" hidden></div></div>
-        <div class="chart-axis"><span id="range-start">—</span><span id="range-end">—</span></div>
-        <div class="table-heading"><h3>Cotações do período</h3><span id="results-count">—</span></div>
-        <div class="table-scroll"><table><thead><tr><th>DATA</th><th>TIPO DE BOLETIM</th><th class="numeric">COMPRA</th><th class="numeric">VENDA</th></tr></thead><tbody id="quotes-body"><tr><td colspan="4" class="empty-state">Carregando cotações do Banco Central…</td></tr></tbody></table></div>
-        <p class="table-note">Valores em reais (R$). Cotações referem-se ao dólar comercial e podem variar conforme o boletim.</p>
+    </header>
+
+    <main id="visao-geral">
+      <section class="summary-section">
+        <div class="summary-inner">
+          <div class="summary-heading">
+            <div>
+              <p class="overline">Mercado cambial · Dólar americano</p>
+              <h1>Dólar comercial</h1>
+            </div>
+            <div class="quote-date">
+              <span id="published-label">Consulta em andamento</span>
+              <strong id="reference-date">—</strong>
+            </div>
+          </div>
+
+          <div id="error-banner" class="error-banner" role="alert" hidden></div>
+
+          <div class="market-grid">
+            <article class="rate-panel rate-buy">
+              <div class="rate-heading">
+                <span>Taxa de compra</span>
+                <span class="source-chip">PTAX</span>
+              </div>
+              <div class="rate-value" id="buy-value">R$ —</div>
+              <p>Valor unitário divulgado pelo Banco Central</p>
+              <div class="rate-movement" id="buy-change">Aguardando atualização</div>
+            </article>
+
+            <article class="rate-panel rate-sell">
+              <div class="rate-heading">
+                <span>Taxa de venda</span>
+                <span class="source-chip">PTAX</span>
+              </div>
+              <div class="rate-value" id="sell-value">R$ —</div>
+              <p>Valor unitário divulgado pelo Banco Central</p>
+              <div class="rate-movement" id="sell-change">Aguardando atualização</div>
+            </article>
+
+            <aside class="calculator-panel">
+              <div class="calculator-title">
+                <span class="calculator-icon" aria-hidden="true">⇄</span>
+                <div><strong>Conversão</strong><small>Baseada na taxa de venda</small></div>
+              </div>
+              <label for="brl-input">VALOR EM REAIS</label>
+              <div class="value-field"><span>R$</span><input id="brl-input" type="number" min="0" step="0.01" value="1000" inputmode="decimal"></div>
+              <div class="conversion-output"><span>Equivalente em dólares</span><strong id="usd-result">US$ —</strong></div>
+              <button id="refresh-button" type="button"><span aria-hidden="true">↻</span> Atualizar agora</button>
+            </aside>
+          </div>
+        </div>
       </section>
-      <div class="source-note"><span class="source-check">✓</span><p><strong>De onde vêm estes dados?</strong><br>Informações obtidas diretamente da API de Dados Abertos do Banco Central do Brasil. A última cotação disponível pode não corresponder ao dia de hoje (fins de semana e feriados não têm publicação).</p><a href="https://dadosabertos.bcb.gov.br/dataset/dolar-americano-usd-todos-os-boletins-diarios/resource/472f1280-edb1-4cc2-ba36-7bfdd04c1fef" target="_blank" rel="noreferrer">Acessar conjunto de dados ↗</a></div>
-    </section>
-  </main>
-  <footer><div class="shell footer-inner"><a class="brand footer-brand" href="#inicio"><span class="brand-icon" aria-hidden="true">$</span><span><strong>Dólar<span class="brand-light"> em Foco</span></strong><small>INFORMAÇÃO QUE VALORIZA</small></span></a><p>Projeto informativo independente. Não representa o Banco Central do Brasil.</p><span>Dados abertos · BCB</span></div></footer>
-</body>
+
+      <section class="content-section" id="historico">
+        <div class="content-inner">
+          <div class="section-toolbar">
+            <div>
+              <p class="overline green">Série histórica</p>
+              <h2>Evolução da taxa de venda</h2>
+            </div>
+            <label class="period-picker">PERÍODO
+              <select id="period-select">
+                <option value="7">7 dias</option>
+                <option value="30" selected>30 dias</option>
+                <option value="90">90 dias</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-header">
+              <div><span>Última cotação disponível</span><strong id="period-value">R$ —</strong></div>
+              <span id="period-change" class="change-badge">Aguardando dados</span>
+            </div>
+            <div class="chart-stage">
+              <canvas id="history-chart" role="img" aria-label="Gráfico da cotação histórica do dólar comercial"></canvas>
+              <div id="chart-tooltip" class="chart-tooltip" hidden></div>
+            </div>
+            <div class="chart-axis"><span id="range-start">—</span><span id="range-end">—</span></div>
+          </div>
+
+          <div class="data-card">
+            <div class="data-heading"><h3>Boletins encontrados</h3><span id="results-count">—</span></div>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>Data</th><th>Boletim</th><th class="align-right">Compra</th><th class="align-right">Venda</th></tr></thead>
+                <tbody id="quotes-body"><tr><td colspan="4" class="loading-row">Consultando dados oficiais…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+          <aside class="source-card" id="metodologia">
+            <div class="source-symbol" aria-hidden="true">i</div>
+            <div><strong>Origem dos dados</strong><p>Transação feita diretamente com a API PTAX de Dados Abertos do Banco Central do Brasil. Finais de semana e feriados podem não apresentar boletins.</p></div>
+            <a href="https://dadosabertos.bcb.gov.br/dataset/dolar-americano-usd-todos-os-boletins-diarios/resource/472f1280-edb1-4cc2-ba36-7bfdd04c1fef" target="_blank" rel="noreferrer">Abrir fonte oficial <span aria-hidden="true">↗</span></a>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="footer-inner">
+        <div class="footer-identity"><span class="identity-mark">R$</span><strong>USD <i>/</i> BRL</strong></div>
+        <p>Consulte sempre os boletins oficiais antes de realizar operações cambiais.</p>
+        <span>Atualização automática · 5 minutos</span>
+      </div>
+    </footer>
+  </body>
 </html>

@@ -1,25 +1,41 @@
-# Dólar em Foco
+# USD/BRL · Cotações oficiais
 
-Painel responsivo para acompanhar as cotações de compra e venda do dólar comercial (USD/BRL), com dados abertos da API PTAX do Banco Central do Brasil.
+Painel público e responsivo para consulta das taxas de compra e venda do dólar comercial. Os dados são obtidos diretamente da API PTAX de Dados Abertos do Banco Central do Brasil.
 
-## Como executar
+## Tecnologias
 
-É um site estático, sem dependências de build. Abra `index.html` em um navegador ou sirva a pasta com qualquer servidor HTTP estático, por exemplo:
+- HTML5
+- CSS3
+- JavaScript ES2022
+- Canvas API
+- API PTAX / OData do Banco Central do Brasil
+
+## Executar localmente
 
 ```bash
 python -m http.server 8000
 ```
 
-Acesse `http://localhost:8000`. O navegador precisa ter acesso à internet para consultar a API pública do BCB e carregar as fontes web. Se a API estiver indisponível, o painel informa o erro e permite tentar novamente pelo botão de atualização.
+Acesse `http://localhost:8000`.
 
-## Dados
+## Atualização dos dados
 
-O site consulta `CotacaoDolarPeriodo` na API OData PTAX, buscando cotações dentro do período selecionado. Os números são atualizados ao abrir a página, ao mudar o período, ao clicar em atualizar e automaticamente a cada cinco minutos. A API publica boletins em dias úteis; em fins de semana e feriados, a última cotação disponível pode ser de uma data anterior.
+A aplicação consulta `CotacaoDolarPeriodo` ao ser aberta, ao alterar o período e ao solicitar uma atualização manual. A sincronização automática ocorre a cada cinco minutos. As consultas usam `cache: no-store` para evitar respostas antigas no navegador.
 
-- [API PTAX do Banco Central](https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata)
-- [Conjunto de dados: dólar americano — todos os boletins diários](https://dadosabertos.bcb.gov.br/dataset/dolar-americano-usd-todos-os-boletins-diarios)
-- [Recurso de dados abertos](https://dadosabertos.bcb.gov.br/dataset/dolar-americano-usd-todos-os-boletins-diarios/resource/472f1280-edb1-4cc2-ba36-7bfdd04c1fef)
+Os boletins oficiais podem não estar disponíveis aos finais de semana e feriados. Nesse caso, o painel apresenta a cotação publicada por último dentro da janela solicitada.
 
-## Nota
+## APIs e recursos oficiais
 
-Projeto informativo independente, sem vínculo institucional com o Banco Central do Brasil. O conversor é apenas uma estimativa com base na cotação de venda e não considera tarifas, impostos ou condições oferecidas por instituições financeiras.
+- [Serviço PTAX — Banco Central](https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata)
+- [Dólar americano — todos os boletins diários](https://dadosabertos.bcb.gov.br/dataset/dolar-americano-usd-todos-os-boletins-diarios)
+- [Recurso CSV/JSON — boletins PTAX](https://dadosabertos.bcb.gov.br/dataset/dolar-americano-usd-todos-os-boletins-diarios/resource/472f1280-edb1-4cc2-ba36-7bfdd04c1fef)
+
+## Estrutura
+
+- `index.html`: estrutura semântica e componentes visuais.
+- `styles.css`: identidade visual responsiva e estados de interface.
+- `app.js`: consultas PTAX, conversão, tabela e gráfico Canvas.
+
+## Licença
+
+Distribuído nos termos da licença MIT presente neste repositório.
