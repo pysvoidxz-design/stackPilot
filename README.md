@@ -1,111 +1,128 @@
-# PTAX Pulse
+# PTAX Brasil — Monitor Cambial
 
-Painel de câmbio USD/BRL com cotação oficial do Banco Central do Brasil. O repositório contém a aplicação web e **três implementações de backend intercambiáveis**, em Python, C++ e Rust. Todas implementam o mesmo contrato HTTP; escolha uma para executar, ou use o fallback público do navegador.
+Painel responsivo e instalável para consultar as taxas de compra e venda do dólar comercial divulgadas pelo Banco Central do Brasil. Inclui gráfico histórico interativo, conversor indicativo e três backends alternativos com o mesmo contrato: Python, C++ e Rust.
 
-## Linguagens e tecnologias
+## Linguagens do repositório
 
-| Linguagem | Uso no projeto | Implementação |
-| --- | --- | --- |
-| HTML5 | Estrutura acessível do painel | `index.html` |
-| CSS3 | Layout responsivo e identidade visual | `styles.css` |
-| JavaScript ES2022 | Interface, gráfico Canvas e sincronização | `app.js` |
-| Python 3.11+ | API proxy com FastAPI e HTTPX | `backend/python/` |
-| C++20 | API proxy com Crow, libcurl e nlohmann/json | `backend/cpp/` |
-| Rust 1.78+ | API proxy com Axum e Reqwest | `backend/rust/` |
+| Linguagem/tecnologia | Aplicação |
+| --- | --- |
+| HTML5 | Documento semântico e acessível (`index.html`) |
+| CSS3 | Interface responsiva, modo toque e preferências do sistema (`styles.css`) |
+| JavaScript ES2022 | API, gráficos Canvas, armazenamento offline e PWA (`app.js`, `sw.js`) |
+| Python 3.11+ | Backend FastAPI (`backend/python/`) |
+| C++20 | Backend Crow (`backend/cpp/`) |
+| Rust 1.78+ | Backend Axum (`backend/rust/`) |
+| SVG / JSON | Identidade vetorial e manifesto PWA |
 
-## Funcionalidades
+## Experiência multiplataforma
 
-- Taxas PTAX de compra e venda do dólar comercial.
-- Série histórica em gráfico Canvas interativo e adaptável a telas menores.
-- Períodos de 7, 30, 90 e 180 dias.
-- Conversão informativa de BRL para USD usando a cotação de venda.
-- Atualização automática a cada 60 segundos e atualização manual.
-- Backend opcional em três linguagens, com API consistente e cache curto.
-- Consulta direta ao serviço público PTAX caso o proxy local não esteja ativo.
+A interface é um Progressive Web App: funciona em navegadores atuais para Android, Windows, macOS e Linux. Em Android e navegadores desktop compatíveis pode ser instalada a partir do menu do navegador. O layout suporta telas pequenas, áreas seguras de dispositivos móveis, navegação por teclado, leitores de tela, redução de movimento e alto contraste do sistema.
 
-## Início rápido: interface sem backend
+O service worker guarda apenas a estrutura estática do aplicativo; nunca coloca respostas da PTAX em cache offline. A última série consultada é guardada localmente no navegador e pode ser exibida como referência quando a rede falha. A interface indica explicitamente quando usa dados salvos. A instalação e o service worker exigem HTTPS ou `localhost`.
 
-Sirva os arquivos estáticos com qualquer servidor HTTP:
+## Recursos
+
+- Taxas PTAX de compra e venda com a data/hora do último boletim.
+- Gráfico histórico responsivo em Canvas, com tooltip por toque, mouse e teclado.
+- Intervalos de 7, 30, 90, 180 ou 365 dias.
+- Conversão de BRL para USD baseada na taxa de venda, sem tarifas estimadas.
+- Atualização automática a cada minuto, ao retornar à aba e sob demanda.
+- Fallback direto para a API pública quando o endpoint local não estiver disponível.
+- Tabela acessível com até 150 boletins recentes.
+- PWA instalável e shell estático disponível offline.
+- Backends equivalentes opcionais em Python, C++ e Rust.
+- Sem fontes externas, frameworks de frontend ou dependências de build.
+
+## Executar a interface
+
+Requer Python 3 (apenas para servir arquivos estáticos) ou qualquer servidor HTTP estático. Na raiz do projeto:
 
 ```bash
 python -m http.server 8080
 ```
 
-Abra `http://localhost:8080`. O navegador consulta a API pública do Banco Central diretamente. O endereço da aplicação e a API precisam permitir a conexão de rede; sem o backend local, o navegador pode ser limitado por CORS ou indisponibilidade da origem.
+Abra `http://localhost:8080`. No Windows, o comando pode ser `py -m http.server 8080`. O site consulta primeiro `/api/quotes` na mesma origem e, se indisponível, tenta a API pública do BCB diretamente. A conectividade do navegador com o domínio externo pode depender de CORS e da política da rede.
 
-## Executar com backend Python
+### Scripts de inicialização
+
+- Windows PowerShell: `./scripts/start-windows.ps1`
+- macOS/Linux: `./scripts/start-unix.sh` (execute `chmod +x scripts/start-unix.sh` uma vez, se necessário)
+
+Os scripts iniciam servidor estático na porta 8080 e não exigem privilégios administrativos.
+
+## Backends opcionais
+
+Escolha **um** serviço; todos usam `HOST` e `PORT` e oferecem `GET /api/health` e `GET /api/quotes?days=30`. Para uma origem única, configure proxy reverso do servidor estático para `/api/` conforme [implantação](docs/DEPLOYMENT.md).
+
+### Python / FastAPI
 
 ```bash
 cd backend/python
 python -m venv .venv
-# Linux/macOS:
-source .venv/bin/activate
-# Windows PowerShell: .venv\Scripts\Activate.ps1
+# Windows PowerShell: .venv\\Scripts\\Activate.ps1
+# macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-uvicorn app:app --host 127.0.0.1 --port 8000 --reload
+uvicorn app:app --host 127.0.0.1 --port 8000
 ```
 
-Sirva a raiz do projeto em outra janela (`python -m http.server 8080`) e abra `http://localhost:8080`. A interface tenta `/api/quotes` na própria origem; para usar um backend em outra porta, configure o proxy reverso descrito em `docs/DEPLOYMENT.md`.
-
-## Executar com backend Rust
+### Rust / Axum
 
 ```bash
 cd backend/rust
-cargo run
+cargo run --release
 ```
 
-O serviço escuta em `127.0.0.1:8000` por padrão. Configure `HOST` e `PORT` para alterar endereço e porta.
+### C++20 / Crow
 
-## Executar com backend C++
-
-Requisitos: CMake 3.20+, compilador C++20, libcurl, `nlohmann-json` e Crow 1.2 instalados no sistema.
+Instale CMake 3.20+, compilador C++20, libcurl, nlohmann-json e Crow 1.2 como pacote CMake. Depois:
 
 ```bash
 cmake -S backend/cpp -B backend/cpp/build
 cmake --build backend/cpp/build --parallel
-./backend/cpp/build/ptax-api
 ```
 
-O servidor escuta em `127.0.0.1:8000` por padrão. Configure `HOST` e `PORT` para alterar endereço e porta.
+O executável fica em `backend/cpp/build/ptax-api` (Linux/macOS) ou `backend\\cpp\\build\\Release\\ptax-api.exe` (Windows com gerador Visual Studio). A disponibilidade de dependências nativas varia por sistema; a interface estática não depende de compilar backends.
 
-## Contrato HTTP
+## Contrato API
 
-Todas as implementações oferecem:
+- `GET /api/health` retorna o estado do processo e o fornecedor.
+- `GET /api/quotes?days=30` retorna o envelope OData do BCB (`value` contém boletins); `days` aceita de 1 a 365.
+- O cache de servidor tem curta duração. Dados do fornecedor podem não existir em feriados e fins de semana.
 
-- `GET /api/health` — estado do serviço e fornecedor.
-- `GET /api/quotes?days=30` — série PTAX para o intervalo, com `days` entre 1 e 365.
+Detalhes e exemplo de respostas em [docs/API.md](docs/API.md). Arquitetura em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); implantação em [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-A resposta de `/api/quotes` preserva o envelope OData do BCB (`value` contém os boletins), facilitando o uso pelo painel e por clientes externos. Exemplos de `curl` e esquema estão em `docs/API.md`.
+## Testes locais
 
-## Atualização e limites dos dados
+```bash
+python -m unittest discover -s tests -v
+```
 
-A página consulta uma vez ao abrir e, em seguida, a cada 60 segundos. O backend usa cache curto para reduzir requisições repetidas, enquanto o botão de atualização força nova consulta. O período é histórico em dias corridos. O Banco Central pode não publicar boletins em fins de semana e feriados; nesse caso, o último registro pode ter data anterior. Nenhuma implementação pode prometer dados futuros ou atualização de mercado fora do calendário de publicação do BCB.
+Os testes verificam o contrato estático do painel e a presença das três implementações. Para validar cada backend, instale as dependências indicadas em seu diretório e execute o compilador/runtime correspondente.
 
-## Estrutura do repositório
+## Estrutura
 
 ```text
 .
-├── index.html
-├── styles.css
-├── app.js
-├── backend/
-│   ├── python/       # FastAPI + HTTPX
-│   ├── cpp/          # C++20 + Crow + libcurl
-│   └── rust/         # Axum + Reqwest
-├── docs/
-│   ├── API.md
-│   ├── ARCHITECTURE.md
-│   └── DEPLOYMENT.md
-└── tests/
-    └── test_frontend_contract.py
+├── index.html                 interface semântica
+├── styles.css                 design responsivo e acessível
+├── app.js                     consultas, gráficos e armazenamento local
+├── sw.js                      cache do shell PWA
+├── manifest.webmanifest       configuração instalável
+├── assets/logo.svg            símbolo inspirado nas cores nacionais
+├── backend/{python,cpp,rust}  servidores equivalentes PTAX
+├── docs/                      API, arquitetura e implantação
+├── scripts/                   inicialização Windows e Unix
+└── tests/                     verificações de contrato
 ```
 
-## Fontes oficiais
+## Fonte dos dados
 
-- [API PTAX — Banco Central do Brasil](https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata)
+- [API PTAX OData — Banco Central](https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata)
 - [Dólar americano — todos os boletins diários](https://dadosabertos.bcb.gov.br/dataset/dolar-americano-usd-todos-os-boletins-diarios)
 - [Recurso de dados PTAX](https://dadosabertos.bcb.gov.br/dataset/dolar-americano-usd-todos-os-boletins-diarios/resource/472f1280-edb1-4cc2-ba36-7bfdd04c1fef)
 
+As consultas são atualizadas pelo cliente a cada minuto, mas a frequência de publicação é definida pelo Banco Central. O gráfico representa boletins publicados; não é feed financeiro intradiário nem cotação de execução.
+
 ## Licença
 
-MIT. Consulte `LICENSE`.
+MIT. Consulte [`LICENSE`](LICENSE).

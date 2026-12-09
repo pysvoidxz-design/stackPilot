@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">PTAX Brasil</title>
+  <desc id="desc">Símbolo abstrato nas cores verde, amarelo e azul, inspirado na bandeira brasileira e em um gráfico cambial.</desc>
+  <rect x="4" y="4" width="120" height="120" rx="30" fill="#073b32"/>
+  <path d="M64 20 108 64 64 108 20 64Z" fill="#f5d547"/>
+  <circle cx="64" cy="64" r="26" fill="#174a9c"/>
+  <path d="M43 69c8-10 15 9 23-1s12-8 20-2" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="5"/>
+  <circle cx="86" cy="66" r="3" fill="#7fdfa9"/>
+</svg>

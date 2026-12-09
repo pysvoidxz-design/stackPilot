@@ -1,0 +1,13 @@
+{
+  "name": "PTAX Brasil — Monitor Cambial",
+  "short_name": "PTAX Brasil",
+  "description": "Cotações oficiais PTAX do dólar comercial.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f7f5",
+  "theme_color": "#073b32",
+  "icons": [{ "src": "assets/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

@@ -2,97 +2,64 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#09130f">
-  <meta name="description" content="Monitor cambial brasileiro com dados oficiais PTAX do Banco Central.">
-  <title>PTAX Pulse — Monitor Cambial</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#073b32">
+  <meta name="description" content="Painel acessível e responsivo de cotações oficiais PTAX do dólar comercial, com dados do Banco Central do Brasil.">
+  <meta name="color-scheme" content="light">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="apple-touch-icon" href="assets/logo.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://olinda.bcb.gov.br">
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
+  <title>PTAX Brasil — Dólar comercial</title>
 </head>
 <body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
   <header class="topbar">
-    <a class="wordmark" href="#overview" aria-label="PTAX Pulse, início">
-      <span class="brand-glyph">₿</span>
-      <span><strong>PTAX <em>Pulse</em></strong><small>MONITOR CAMBIAL</small></span>
-    </a>
-    <nav aria-label="Navegação principal">
-      <a class="nav-link active" href="#overview">Painel</a>
-      <a class="nav-link" href="#series">Série histórica</a>
-      <a class="nav-link" href="#methodology">Metodologia</a>
-    </nav>
-    <div class="sync-status"><span class="live-dot"></span><span id="sync-status">Conectando ao PTAX</span></div>
+    <div class="topbar-inner">
+      <a class="identity" href="#inicio" aria-label="PTAX Brasil, início">
+        <img src="assets/logo.svg" width="42" height="42" alt="">
+        <span><strong>PTAX <em>Brasil</em></strong><small>MONITOR CAMBIAL</small></span>
+      </a>
+      <nav aria-label="Navegação principal">
+        <a href="#visao-geral">Visão geral</a><a href="#historico">Histórico</a><a href="#sobre">Sobre os dados</a>
+      </nav>
+      <div class="connection"><span class="connection-dot" aria-hidden="true"></span><span id="sync-status" role="status" aria-live="polite">Conectando ao Banco Central</span></div>
+    </div>
   </header>
 
-  <main id="overview">
-    <section class="hero">
-      <div class="hero-grid">
-        <div class="hero-copy">
-          <p class="kicker"><span></span> Mercado cambial brasileiro</p>
-          <h1>Dólar americano <em>USD / BRL</em></h1>
-          <p class="hero-description">Taxas oficiais de compra e venda do dólar comercial, atualizadas diretamente pelo Banco Central do Brasil.</p>
-        </div>
-        <div class="hero-quote">
-          <span>Última cotação publicada</span>
-          <strong id="hero-rate">R$ —</strong>
-          <small id="hero-date">Aguardando dados oficiais</small>
-        </div>
+  <main id="conteudo">
+    <section class="hero" id="inicio">
+      <div class="hero-inner">
+        <div class="hero-copy"><p class="eyebrow"><span></span> SÉRIE OFICIAL · USD / BRL</p><h1>Dólar comercial</h1><p class="hero-description">Acompanhe as taxas oficiais de compra e venda divulgadas pelo Banco Central do Brasil.</p></div>
+        <div class="hero-current"><span>Último boletim disponível</span><strong id="hero-rate">R$ —</strong><small id="hero-date">Aguardando consulta</small></div>
       </div>
     </section>
 
-    <section class="dashboard">
+    <div class="page-content" id="visao-geral">
       <div id="error-banner" class="error-banner" role="alert" hidden></div>
-
-      <div class="metric-grid">
-        <article class="metric-card">
-          <div class="metric-head"><span>Taxa de compra</span><b>COMPRA</b></div>
-          <strong id="buy-rate">R$ —</strong>
-          <div class="metric-foot"><span>Por US$ 1,00</span><span id="buy-move">—</span></div>
-        </article>
-        <article class="metric-card accent">
-          <div class="metric-head"><span>Taxa de venda</span><b>VENDA</b></div>
-          <strong id="sell-rate">R$ —</strong>
-          <div class="metric-foot"><span>Por US$ 1,00</span><span id="sell-move">—</span></div>
-        </article>
-        <article class="converter-card">
-          <div class="converter-title"><span class="converter-symbol">⇄</span><div><strong>Conversor</strong><small>Taxa de venda PTAX</small></div></div>
-          <label for="brl-input">REAIS</label>
-          <div class="currency-field"><span>R$</span><input id="brl-input" type="number" min="0" step="0.01" value="1000" inputmode="decimal"></div>
-          <div class="conversion-result"><span>Dólares</span><strong id="usd-result">US$ —</strong></div>
-        </article>
-      </div>
-
-      <section class="chart-section" id="series">
-        <div class="section-toolbar">
-          <div><p class="section-kicker">Histórico PTAX</p><h2>Evolução da cotação</h2></div>
-          <div class="period-actions">
-            <label for="period-select">Período</label>
-            <select id="period-select"><option value="7">7 dias</option><option value="30" selected>30 dias</option><option value="90">90 dias</option><option value="180">180 dias</option></select>
-            <button id="refresh-button" type="button" aria-label="Atualizar dados">↻</button>
-          </div>
-        </div>
-
-        <div class="chart-card">
-          <div class="chart-summary"><div><span>Venda · BRL</span><strong id="period-close">R$ —</strong></div><span id="period-change" class="change-pill">Aguardando</span></div>
-          <div class="chart-container"><canvas id="live-chart" role="img" aria-label="Gráfico em tempo real da cotação de venda do dólar"></canvas><div id="chart-tooltip" class="chart-tooltip" hidden></div></div>
-          <div class="chart-axis"><span id="axis-start">—</span><span id="axis-end">—</span></div>
-        </div>
-
-        <div class="table-card">
-          <div class="table-head"><h3>Boletins publicados</h3><span id="record-count">—</span></div>
-          <div class="table-wrap"><table><thead><tr><th>Data e hora</th><th>Boletim</th><th class="number">Compra</th><th class="number">Venda</th></tr></thead><tbody id="quotes-body"><tr><td colspan="4" class="loading-row">Consultando a API oficial…</td></tr></tbody></table></div>
-        </div>
+      <section class="overview-grid" aria-label="Resumo das cotações">
+        <article class="rate-card"><div class="card-label"><span class="rate-icon buy-icon" aria-hidden="true">↓</span><span>COMPRA</span><span class="source-tag">PTAX</span></div><strong id="buy-rate">R$ —</strong><div class="rate-foot"><span>Reais por dólar</span><span id="buy-move">—</span></div></article>
+        <article class="rate-card rate-card-sell"><div class="card-label"><span class="rate-icon sell-icon" aria-hidden="true">↑</span><span>VENDA</span><span class="source-tag">PTAX</span></div><strong id="sell-rate">R$ —</strong><div class="rate-foot"><span>Reais por dólar</span><span id="sell-move">—</span></div></article>
+        <article class="converter-card"><div class="converter-heading"><span class="convert-symbol" aria-hidden="true">⇄</span><div><h2>Conversor indicativo</h2><p>Estimativa pela cotação de venda</p></div></div><label for="brl-input">VALOR EM REAIS</label><div class="currency-input"><span>R$</span><input id="brl-input" type="number" min="0" step="0.01" value="1000" inputmode="decimal" autocomplete="off"></div><div class="conversion-result"><span>Valor estimado em dólares</span><strong id="usd-result">US$ —</strong></div></article>
       </section>
 
-      <section class="method-grid" id="methodology">
-        <article><span class="method-number">01</span><div><h3>Fonte primária</h3><p>Dados consultados na API pública PTAX/OData do Banco Central do Brasil.</p></div></article>
-        <article><span class="method-number">02</span><div><h3>Sincronização</h3><p>Atualização automática a cada 60 segundos e atualização manual sob demanda.</p></div></article>
-        <article><span class="method-number">03</span><div><h3>Uso responsável</h3><p>Valores informativos. Operações comerciais podem incluir tarifas e impostos adicionais.</p></div></article>
+      <section class="history-section" id="historico" aria-labelledby="history-title">
+        <div class="section-heading"><div><p class="section-kicker">ACOMPANHAMENTO</p><h2 id="history-title">Histórico cambial</h2><p class="section-description">Variação da cotação de venda no período selecionado.</p></div><div class="chart-controls"><label for="period-select">PERÍODO</label><select id="period-select"><option value="7">7 dias</option><option value="30" selected>30 dias</option><option value="90">90 dias</option><option value="180">180 dias</option><option value="365">1 ano</option></select><button id="refresh-button" type="button" aria-label="Atualizar cotações" title="Atualizar agora"><span aria-hidden="true">↻</span></button></div></div>
+        <article class="chart-card"><div class="chart-summary"><div><span>ÚLTIMA VENDA</span><strong id="period-close">R$ —</strong></div><span id="period-change" class="change-pill">Aguardando dados</span></div><div class="chart-wrap"><canvas id="live-chart" tabindex="0" role="img" aria-label="Gráfico histórico da cotação de venda. Use as setas para navegar entre os boletins."></canvas><div id="chart-tooltip" class="chart-tooltip" role="status" hidden></div></div><div class="chart-axis"><span id="axis-start">—</span><span id="axis-end">—</span></div></article>
       </section>
 
-      <aside class="source-banner"><div class="source-icon">i</div><div><strong>Origem oficial dos dados</strong><p>Banco Central do Brasil · OData PTAX · Dólar americano — todos os boletins diários.</p></div><a href="https://dadosabertos.bcb.gov.br/dataset/dolar-americano-usd-todos-os-boletins-diarios/resource/472f1280-edb1-4cc2-ba36-7bfdd04c1fef" target="_blank" rel="noreferrer">Consultar fonte <span>↗</span></a></aside>
-    </section>
+      <section class="table-card" aria-labelledby="table-title"><div class="table-heading"><div><p class="section-kicker">DADOS PUBLICADOS</p><h2 id="table-title">Boletins do período</h2></div><span id="record-count">—</span></div><div class="table-scroll"><table><thead><tr><th scope="col">Data e hora (UTC)</th><th scope="col">Tipo de boletim</th><th scope="col" class="numeric">Compra</th><th scope="col" class="numeric">Venda</th></tr></thead><tbody id="quotes-body"><tr><td colspan="4" class="empty-state">Consultando a fonte oficial…</td></tr></tbody></table></div><p class="table-note">Valores em reais (R$). A publicação de boletins pode variar conforme calendário e expediente do Banco Central.</p></section>
+
+      <section class="information-grid" id="sobre" aria-label="Informações sobre o serviço"><article><span class="info-index">01</span><div><h3>Fonte primária</h3><p>Consulta à API OData PTAX de Dados Abertos do Banco Central do Brasil.</p></div></article><article><span class="info-index">02</span><div><h3>Atualização contínua</h3><p>Sincronização automática a cada minuto, ao retornar à página ou sob demanda.</p></div></article><article><span class="info-index">03</span><div><h3>Caráter informativo</h3><p>A conversão não inclui tarifas, impostos ou condições de instituições financeiras.</p></div></article></section>
+
+      <aside class="source-panel"><span class="source-check" aria-hidden="true">✓</span><div><strong>Dados oficiais e abertos</strong><p>Banco Central do Brasil · Dólar americano (USD) · Todos os boletins diários.</p></div><a href="https://dadosabertos.bcb.gov.br/dataset/dolar-americano-usd-todos-os-boletins-diarios/resource/472f1280-edb1-4cc2-ba36-7bfdd04c1fef" target="_blank" rel="noopener noreferrer">Abrir conjunto de dados <span aria-hidden="true">↗</span></a></aside>
+    </div>
   </main>
 
-  <footer><div class="footer-inner"><a class="wordmark footer-mark" href="#overview"><span class="brand-glyph">₿</span><span><strong>PTAX <em>Pulse</em></strong><small>MONITOR CAMBIAL</small></span></a><p>Dados oficiais do Banco Central do Brasil</p><span id="footer-status">Aguardando sincronização</span></div></footer>
+  <footer><div class="footer-inner"><a class="identity footer-identity" href="#inicio"><img src="assets/logo.svg" width="34" height="34" alt=""><span><strong>PTAX <em>Brasil</em></strong><small>MONITOR CAMBIAL</small></span></a><p>Projeto independente com dados abertos do Banco Central.</p><span id="footer-status">Aguardando atualização</span></div></footer>
 </body>
 </html>
