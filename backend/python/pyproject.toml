@@ -1,0 +1,8 @@
+[project]
+name = "ptax-pulse-api"
+version = "1.0.0"
+description = "API proxy for official Banco Central PTAX exchange-rate bulletins"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["../../tests"]
