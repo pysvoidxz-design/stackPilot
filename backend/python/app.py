@@ -16,7 +16,6 @@ PTAX_URL = "https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata"
 CACHE_SECONDS = 45
 app = FastAPI(title="PTAX Pulse API", version="1.1.0", description="Proxy leve para as cotações OData PTAX do Banco Central.")
 
-# CORS is disabled by default; configure only exact trusted browser origins.
 CORS_ORIGINS = [origin.strip() for origin in os.getenv("CORS_ORIGINS", "").split(",") if origin.strip()]
 app.add_middleware(
     CORSMiddleware,
@@ -83,7 +82,6 @@ async def health() -> dict[str, str]:
 
 @app.get("/api/quotes")
 async def quotes(days: int = Query(default=30, ge=1, le=365)) -> dict[str, Any]:
-    """Return the OData envelope for USD/BRL bulletins in the requested period."""
     return await get_quotes(days)
 
 

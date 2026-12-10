@@ -122,8 +122,6 @@ async fn main() {
         cache: Arc::new(Mutex::new(None)),
     };
 
-    // Same-origin requests do not need CORS. Set an explicit comma-separated
-    // allowlist only when the browser frontend is hosted on another origin.
     let cors = CorsLayer::new()
         .allow_origin(cors_origins())
         .allow_methods([Method::GET])
