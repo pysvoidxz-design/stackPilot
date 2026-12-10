@@ -8,20 +8,35 @@ import time
 from typing import Any
 
 import httpx
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.responses import Response
 
 PTAX_URL = "https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata"
 CACHE_SECONDS = 45
-app = FastAPI(title="PTAX Pulse API", version="1.0.0", description="Proxy leve para as cotações OData PTAX do Banco Central.")
+app = FastAPI(title="PTAX Pulse API", version="1.1.0", description="Proxy leve para as cotações OData PTAX do Banco Central.")
+
+# CORS is disabled by default; configure only exact trusted browser origins.
+CORS_ORIGINS = [origin.strip() for origin in os.getenv("CORS_ORIGINS", "").split(",") if origin.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=os.getenv("CORS_ORIGINS", "*").split(","),
+    allow_origins=CORS_ORIGINS,
     allow_methods=["GET"],
     allow_headers=["Accept"],
 )
 _cache: dict[int, tuple[float, dict[str, Any]]] = {}
 _cache_lock = asyncio.Lock()
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next: Any) -> Response:
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
+    return response
 
 
 def ptax_date(value: time.struct_time) -> str:

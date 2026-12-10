@@ -1,45 +1,38 @@
 # Implantação e desenvolvimento
 
+## Stack recomendada
+
+Use a API Rust/Axum como backend principal. O workspace está na raiz e a execução local é `cargo run --release -p ptax-pulse-api`. Python/FastAPI é mantido como alternativa. Escolha um backend por vez na porta configurada.
+
 ## Interface e API na mesma origem
 
-A aplicação web chama `/api/quotes`. Em produção, sirva os arquivos estáticos no proxy de entrada e encaminhe `/api/*` a uma das implementações. Exemplo conceitual Nginx:
-
-```nginx
-location / {
-    root /srv/ptax-pulse;
-    try_files $uri $uri/ /index.html;
-}
-location /api/ {
-    proxy_pass http://127.0.0.1:8000;
-    proxy_set_header Host $host;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-}
-```
-
-O bloco `proxy_pass` deve encaminhar a rota completa ao backend. Configure TLS no servidor de borda.
+Sirva os arquivos estáticos no proxy de entrada e encaminhe `/api/*` ao backend local. Consulte [`SECURITY.md`](SECURITY.md) para exemplo Nginx com CSP e cabeçalhos defensivos. Configure TLS no servidor de borda; não exponha diretamente um servidor de desenvolvimento à internet.
 
 ## Variáveis de ambiente
 
 | Variável | Padrão | Descrição |
 | --- | --- | --- |
-| `HOST` | `127.0.0.1` | Endereço de bind dos backends |
+| `HOST` | `127.0.0.1` | Endereço de bind do backend |
 | `PORT` | `8000` | Porta HTTP |
-| `CORS_ORIGINS` | `*` (Python) | Origens separadas por vírgula para FastAPI |
-
-Não exponha um servidor de desenvolvimento diretamente à internet. Ajuste CORS e bind para o seu ambiente.
-
-## Python
-
-Use Python 3.11+, instale `backend/python/requirements.txt` e execute `uvicorn app:app --host 0.0.0.0 --port 8000` a partir de `backend/python/`.
+| `CORS_ORIGINS` | vazio | Origens exatas separadas por vírgulas, somente se necessário |
 
 ## Rust
 
-Use toolchain Rust 1.78+ e execute `cargo build --release` em `backend/rust/`. Inicie o binário com `HOST=0.0.0.0 PORT=8000 ./target/release/ptax-pulse-api`.
+Requer Rust 1.78+. Na raiz do projeto:
 
-## C++
+```bash
+cargo build --release -p ptax-pulse-api
+cargo run --release -p ptax-pulse-api
+```
 
-Instale CMake 3.20+, compilador C++20, Crow 1.2, libcurl e nlohmann-json. Gere e compile com os comandos indicados no README. Crow deve estar disponível como pacote CMake (`CrowConfig.cmake`).
+## Python
+
+Requer Python 3.11+. Instale `backend/python/requirements.txt` e execute `uvicorn app:app --host 127.0.0.1 --port 8000` dentro de `backend/python/`.
+
+## C++ legado
+
+O backend C++ permanece disponível em `backend/cpp/` para compatibilidade. Consulte `backend/cpp/DEPENDENCIES.md` e os comandos do README; ele não é necessário para executar a versão Rust-first.
 
 ## Observabilidade
 
-A rota `/api/health` serve como verificação de processo. As falhas de consulta ao fornecedor retornam 502 com JSON `detail`; os detalhes internos de rede não devem ser usados como telemetria de alta cardinalidade. Registre métricas e logs no proxy ou runtime de produção.
+`/api/health` verifica o processo. Falhas da fonte PTAX retornam HTTP 502 e mensagem genérica; detalhes de rede não são expostos ao cliente.
